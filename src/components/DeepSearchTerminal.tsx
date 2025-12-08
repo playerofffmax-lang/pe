@@ -6,8 +6,8 @@ interface DeepSearchTerminalProps {
 }
 
 const searchLogs = [
-    { delay: 0, text: '$ proxyearth --deep-search --mode=advanced', color: 'text-green-400' },
-    { delay: 300, text: '[INFO] Initializing ProxyEarth Deep-Search Engine...', color: 'text-blue-400' },
+    { delay: 0, text: '$ LeakData --deep-search --mode=advanced', color: 'text-green-400' },
+    { delay: 300, text: '[INFO] Initializing LeakData Deep-Search Engine...', color: 'text-blue-400' },
     { delay: 600, text: '[INFO] Loading search protocols...', color: 'text-blue-400' },
     { delay: 900, text: '[OK] Protocol v2.4.1 loaded successfully', color: 'text-green-400' },
     { delay: 1200, text: '[SEARCH] Scanning cellular network databases...', color: 'text-yellow-400' },
@@ -74,7 +74,7 @@ export default function DeepSearchTerminal({ isActive }: DeepSearchTerminalProps
                 </div>
                 <div className="flex items-center gap-2 ml-4 text-gray-300 text-sm">
                     <Terminal className="w-4 h-4" />
-                    <span>ProxyEarth Deep-Search Terminal</span>
+                    <span>LeakData Deep-Search Terminal</span>
                 </div>
             </div>
 
