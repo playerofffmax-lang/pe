@@ -93,11 +93,11 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
     return (
         <>
             <div
-                className="fixed bottom-0 left-0 right-0 z-[1000] bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] px-6 py-8 md:max-w-md md:mx-auto"
+                className="fixed bottom-0 left-0 right-0 z-[1000] bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] px-5 py-5 md:px-6 md:py-8 md:max-w-md md:mx-auto transition-all duration-300"
             >
-                <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6" />
+                <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 md:mb-6" />
 
-                <div className="space-y-4">
+                <div className="space-y-3 md:space-y-4">
                     {/* Input Area */}
                     <div>
                         <div className="relative">
@@ -107,7 +107,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                                 onChange={(e) => setQuery(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder={searchMode === 'mobile' ? "Enter 10-digit mobile number" : "Enter email address"}
-                                className="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:outline-none transition-colors text-lg bg-gray-50 text-gray-900 placeholder:text-gray-400"
+                                className="w-full px-5 py-3 md:px-6 md:py-4 border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:outline-none transition-colors text-base md:text-lg bg-gray-50 text-gray-900 placeholder:text-gray-400"
                                 disabled={isLoading}
                                 maxLength={searchMode === 'mobile' ? 10 : undefined}
                             />
@@ -116,7 +116,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                             </div>
                         </div>
                         {error && (
-                            <p className="text-red-500 text-sm mt-2 px-2 font-medium">{error}</p>
+                            <p className="text-red-500 text-xs md:text-sm mt-1 px-2 font-medium">{error}</p>
                         )}
                     </div>
 
@@ -124,7 +124,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                     <div className="flex justify-between items-center">
                         <button
                             onClick={toggleMode}
-                            className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1 transition-colors"
+                            className="text-xs md:text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1 transition-colors"
                         >
                             {searchMode === 'mobile' ? (
                                 <>Switch to Email Search &rarr;</>
@@ -135,18 +135,18 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
 
                         <button
                             onClick={() => setShowAbout(true)}
-                            className="text-sm font-medium text-gray-500 hover:text-gray-700 flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-gray-100"
+                            className="text-xs md:text-sm font-medium text-gray-500 hover:text-gray-700 flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-gray-100"
                         >
                             <Info className="w-4 h-4" />
                             About
                         </button>
                     </div>
 
-                    {/* Turnstile Widget */}
-                    <div className="flex justify-center my-2">
+                    {/* Turnstile Widget - Compact */}
+                    <div className="flex justify-center my-1">
                         <Turnstile
                             siteKey="0x4AAAAAACFVodwOjSj0q1X0"
-                            options={{ theme: 'light' }}
+                            options={{ theme: 'light', size: 'compact' }} // Trying compact size if available, otherwise just container margin reduction
                             onSuccess={(token) => {
                                 setToken(token);
                                 setError("");
@@ -159,7 +159,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                     <button
                         onClick={validateAndSearch}
                         disabled={isLoading}
-                        className="w-full bg-blue-500 text-white py-4 rounded-2xl font-semibold hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg text-base"
+                        className="w-full bg-blue-500 text-white py-3 md:py-4 rounded-2xl font-semibold hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg text-sm md:text-base"
                     >
                         {isLoading ? (
                             <>
@@ -176,43 +176,45 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
 
                     {/* Rate Limit Indicator */}
                     {usage && (
-                        <div className="mt-2 text-center">
-                            <p className="text-xs font-medium text-gray-500 bg-gray-100/80 inline-block px-3 py-1 rounded-full border border-gray-200">
+                        <div className="mt-1 text-center">
+                            <p className="text-[10px] md:text-xs font-medium text-gray-500 bg-gray-100/80 inline-block px-2 py-0.5 rounded-full border border-gray-200">
                                 Daily Limit: <span className={usage.remaining < 3 ? "text-red-500" : "text-blue-600"}>{usage.remaining}</span>/12 searches left
                             </p>
                         </div>
                     )}
 
                     {/* Install App Button (PWA) */}
-                    <InstallPWAButton />
+                    <div className="transform scale-90 origin-center">
+                        <InstallPWAButton />
+                    </div>
 
                     {/* Telegram Bot Link */}
-                    <div className="mt-4 text-center">
+                    <div className="mt-2 text-center">
                         <a
                             href="https://t.me/leakdatarobot"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-blue-500 hover:text-blue-600 font-medium flex items-center justify-center gap-1 transition-colors"
+                            className="text-xs md:text-sm text-blue-500 hover:text-blue-600 font-medium flex items-center justify-center gap-1 transition-colors"
                         >
-                            <Send className="w-4 h-4" />
+                            <Send className="w-3 h-3 md:w-4 md:h-4" />
                             Try @leakdatarobot Telegram Bot
                         </a>
                     </div>
 
-                    {/* Note */}
-                    <div className="bg-blue-50 rounded-2xl p-4 border border-blue-100 mt-4">
-                        <p className="text-xs text-blue-800 text-center">
+                    {/* Note - Compact */}
+                    <div className="bg-blue-50 rounded-xl p-2 md:p-4 border border-blue-100 mt-2">
+                        <p className="text-[10px] md:text-xs text-blue-800 text-center leading-tight">
                             <strong>Note:</strong> {searchMode === 'mobile'
-                                ? "This service only supports Indian mobile numbers (starting with 6, 7, 8, or 9)."
-                                : "Enter a valid email address to search for associated leaks."}
+                                ? "Only Indian mobile numbers supported."
+                                : "Enter email to search leaks."}
                         </p>
                     </div>
 
                     {/* Remove Data Button */}
-                    <div className="text-center mt-3">
+                    <div className="text-center mt-2">
                         <button
                             onClick={() => setShowRemove(true)}
-                            className="text-xs font-semibold text-gray-400 hover:text-gray-600 underline transition-colors"
+                            className="text-[10px] md:text-xs font-semibold text-gray-400 hover:text-gray-600 underline transition-colors"
                         >
                             Want to hide your number/email? Click here
                         </button>
