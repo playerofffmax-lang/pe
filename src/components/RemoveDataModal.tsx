@@ -9,12 +9,14 @@ interface RemoveDataModalProps {
     onClose: () => void;
 }
 
+import { Turnstile } from '@marsidev/react-turnstile';
+
 export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProps) {
-    const [inputValue, setInputValue] = useState("");
+    const [value, setValue] = useState("");
     const [type, setType] = useState<'mobile' | 'email'>('mobile');
-    const [isLoading, setIsLoading] = useState(false);
-    const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [message, setMessage] = useState("");
+    const [token, setToken] = useState<string | null>(null);
 
     // Prevent scrolling when modal is open
     useEffect(() => {
@@ -30,38 +32,45 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
-        setStatus('idle');
+        setStatus('loading'); // Replaces setIsLoading(true)
         setMessage("");
 
         // Basic Validation
-        const trimmed = inputValue.trim();
-        if (type === 'mobile' && !/^[6-9]\d{9}$/.test(trimmed)) {
-            setStatus('error');
-            setMessage("Please enter a valid 10-digit Indian mobile number.");
-            setIsLoading(false);
+        const trimmed = value.trim();
+        if (type === 'mobile' && !/^[0-9]{10}$/.test(trimmed)) {
+            setStatus("error");
+            setMessage("Please enter a valid 10-digit mobile number.");
             return;
         }
+
         if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-            setStatus('error');
+            setStatus("error");
             setMessage("Please enter a valid email address.");
-            setIsLoading(false);
+            return;
+        }
+
+        if (!token) {
+            setStatus("error");
+            setMessage("Please verify you are human.");
             return;
         }
 
         try {
-            const res = await fetch('/api/hide', {
+            const response = await fetch('/api/hide', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'cf-turnstile-response': token
+                },
                 body: JSON.stringify({ value: trimmed, type }),
             });
 
-            const data = await res.json();
+            const data = await response.json();
 
-            if (res.ok) {
+            if (response.ok) {
                 setStatus('success');
                 setMessage("Your request has been processed. This data will hidden from search results immediately.");
-                setInputValue("");
+                setValue("");
             } else {
                 setStatus('error');
                 setMessage(data.error || "Something went wrong. Please try again.");
@@ -70,12 +79,11 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
             setStatus('error');
             setMessage("Network error. Please try again later.");
         } finally {
-            setIsLoading(false);
+            if (status !== 'error' && status !== 'success') setStatus('idle');
         }
     };
 
-    // Render logic similar to AboutModal (hidden when closed for SEO if needed, but this is interactive primarily)
-    // However, user requested "SEO-friendly article-style text", so we should keep it renderable.
+    // ... rest of render ...
 
     return (
         <div
@@ -130,12 +138,12 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
                             <div className="relative">
                                 <input
                                     type={type === 'mobile' ? 'tel' : 'email'}
-                                    value={inputValue}
-                                    onChange={(e) => setInputValue(e.target.value)}
+                                    value={value}
+                                    onChange={(e) => setValue(e.target.value)}
                                     placeholder={type === 'mobile' ? "Enter 10-digit mobile number" : "Enter email address"}
                                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
                                     maxLength={type === 'mobile' ? 10 : undefined}
-                                    disabled={isLoading}
+                                    disabled={status === 'loading'}
                                 />
                                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                                     {type === 'mobile' ? <Smartphone className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
@@ -154,12 +162,26 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
                                 </div>
                             )}
 
+                            <div className="flex justify-center mb-4">
+                                <Turnstile
+                                    siteKey="0x4AAAAAACFVodwOjSj0q1X0"
+                                    onSuccess={(token) => {
+                                        setToken(token);
+                                        if (status === 'error') setStatus('idle');
+                                    }}
+                                    onError={() => {
+                                        setStatus("error");
+                                        setMessage("Verification failed.");
+                                    }}
+                                />
+                            </div>
+
                             <button
                                 type="submit"
-                                disabled={isLoading || !inputValue}
+                                disabled={status === 'loading' || !value}
                                 className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl transition-colors shadow-lg shadow-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
-                                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <EyeOff className="w-5 h-5" />}
+                                {status === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" /> : <EyeOff className="w-5 h-5" />}
                                 Hide from Search Results
                             </button>
                         </form>

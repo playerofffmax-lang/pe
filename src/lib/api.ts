@@ -11,7 +11,7 @@ export interface ApiResult {
     [key: string]: any;
 }
 
-export async function checkDataLeak(query: string, type: 'mobile' | 'email'): Promise<ApiResult | null> {
+export async function checkDataLeak(query: string, type: 'mobile' | 'email', token?: string): Promise<ApiResult | null> {
     const baseUrl = "/api/check";
     const url = new URL(baseUrl, window.location.origin);
 
@@ -22,11 +22,16 @@ export async function checkDataLeak(query: string, type: 'mobile' | 'email'): Pr
     }
 
     try {
+        const headers: Record<string, string> = {
+            'Accept': 'application/json',
+        };
+        if (token) {
+            headers['cf-turnstile-response'] = token;
+        }
+
         const response = await fetch(url.toString(), {
             method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-            },
+            headers: headers,
         });
 
         if (!response.ok) {

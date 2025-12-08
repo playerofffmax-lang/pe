@@ -23,7 +23,7 @@ export default function Home() {
     // Refs to manage timers
     const deepSearchTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-    const handleSearch = async (query: string, type: "mobile" | "email") => {
+    const handleSearch = async (query: string, type: "mobile" | "email", token?: string) => {
         console.log("Search:", query, type);
 
         // Reset State
@@ -41,7 +41,7 @@ export default function Home() {
         }, 7000);
 
         try {
-            const apiData = await checkDataLeak(query, type);
+            const apiData = await checkDataLeak(query, type, token);
 
             // If API returns, we prepare the data
             if (apiData) {

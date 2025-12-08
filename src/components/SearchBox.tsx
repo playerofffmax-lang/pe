@@ -8,9 +8,11 @@ import RemoveDataModal from "./RemoveDataModal";
 import { motion } from "framer-motion";
 
 interface SearchBoxProps {
-    onSearch: (query: string, type: "mobile" | "email") => void;
+    onSearch: (query: string, type: "mobile" | "email", token?: string) => void;
     isLoading?: boolean;
 }
+
+import { Turnstile } from '@marsidev/react-turnstile';
 
 export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProps) {
     const [query, setQuery] = useState("");
@@ -18,6 +20,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
     const [searchMode, setSearchMode] = useState<'mobile' | 'email'>('mobile');
     const [showAbout, setShowAbout] = useState(false);
     const [showRemove, setShowRemove] = useState(false);
+    const [token, setToken] = useState<string | null>(null);
 
     const validateAndSearch = () => {
         setError("");
@@ -26,7 +29,11 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
         if (searchMode === 'mobile') {
             const mobileRegex = /^[6-9]\d{9}$/;
             if (mobileRegex.test(trimmed)) {
-                onSearch(trimmed, "mobile");
+                if (!token) {
+                    setError("Please verify you are human.");
+                    return;
+                }
+                onSearch(trimmed, "mobile", token);
             } else {
                 setError("Please enter a valid 10-digit Indian mobile number.");
             }
@@ -34,7 +41,11 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
             // Email Validation
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (emailRegex.test(trimmed)) {
-                onSearch(trimmed, "email");
+                if (!token) {
+                    setError("Please verify you are human.");
+                    return;
+                }
+                onSearch(trimmed, "email", token);
             } else {
                 setError("Please enter a valid email address.");
             }
@@ -144,6 +155,18 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                                 ? "This service only supports Indian mobile numbers (starting with 6, 7, 8, or 9)."
                                 : "Enter a valid email address to search for associated leaks."}
                         </p>
+                    </div>
+
+                    {/* Turnstile Widget */}
+                    <div className="flex justify-center mt-4">
+                        <Turnstile
+                            siteKey="0x4AAAAAACFVodwOjSj0q1X0"
+                            onSuccess={(token) => {
+                                setToken(token);
+                                setError("");
+                            }}
+                            onError={() => setError("Verification failed. Please try again.")}
+                        />
                     </div>
 
                     {/* Remove Data Button */}
