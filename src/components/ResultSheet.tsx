@@ -94,6 +94,16 @@ export default function ResultSheet({ isOpen, onClose, data, isLoading }: Result
                                 </div>
                             )}
 
+                            {/* Alternate Mobile Number Card */}
+                            {data.alt && (
+                                <div className="bg-gray-50 rounded-2xl p-4">
+                                    <p className="text-sm text-gray-400 mb-1">Alternate Mobile Number</p>
+                                    <p className="text-base font-medium text-gray-900 break-words">
+                                        {data.alt}
+                                    </p>
+                                </div>
+                            )}
+
                             {/* Father's Name / fname Card */}
                             {data.fname && (
                                 <div className="bg-gray-50 rounded-2xl p-4">
