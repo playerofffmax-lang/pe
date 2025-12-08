@@ -47,8 +47,8 @@ export default function Home() {
             if (apiData) {
                 const dataItem = Array.isArray(apiData) ? apiData[0] : apiData;
 
-                if (!dataItem) {
-                    handleSearchComplete({ status: "failed", message: "No data found." });
+                if (!dataItem || dataItem.status === false || dataItem.status === 'failed') {
+                    handleSearchComplete({ status: "failed", message: dataItem?.message || "No data found." });
                     return;
                 }
 
