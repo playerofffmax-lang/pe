@@ -149,6 +149,16 @@ export default function ResultSheet({ isOpen, onClose, data, isLoading }: Result
                                 >
                                     Search Another
                                 </button>
+
+                                <a
+                                    href="https://t.me/leakdataorg"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-full bg-[#0088cc] text-white py-4 rounded-2xl font-semibold hover:bg-[#0077b5] transition-all shadow-lg flex items-center justify-center gap-2"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-send"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+                                    Join Official Channel
+                                </a>
                             </div>
 
                         </div>
