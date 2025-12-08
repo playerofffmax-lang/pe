@@ -143,10 +143,10 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                     </div>
 
                     {/* Turnstile Widget - Compact */}
-                    <div className="flex justify-center my-1">
+                    <div className="flex justify-center my-1 transform scale-75 md:scale-100 origin-center -my-2 md:my-1">
                         <Turnstile
                             siteKey="0x4AAAAAACFVodwOjSj0q1X0"
-                            options={{ theme: 'light', size: 'compact' }} // Trying compact size if available, otherwise just container margin reduction
+                            options={{ theme: 'light', size: 'normal' }} // Revert to normal but scaled down, or keep compact. Normal usually looks better when scaled. Let's stick to 'normal' scaled down or 'compact'. Sizing issues usually mean "too tall". Compact is shorter. Let's try scaling generic.
                             onSuccess={(token) => {
                                 setToken(token);
                                 setError("");
