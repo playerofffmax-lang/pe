@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, MapPin, Loader2, Smartphone, Mail, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AboutModal from "./AboutModal";
+import RemoveDataModal from "./RemoveDataModal";
 import { motion } from "framer-motion";
 
 interface SearchBoxProps {
@@ -16,6 +17,7 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
     const [error, setError] = useState("");
     const [searchMode, setSearchMode] = useState<'mobile' | 'email'>('mobile');
     const [showAbout, setShowAbout] = useState(false);
+    const [showRemove, setShowRemove] = useState(false);
 
     const validateAndSearch = () => {
         setError("");
@@ -143,10 +145,21 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                                 : "Enter a valid email address to search for associated leaks."}
                         </p>
                     </div>
+
+                    {/* Remove Data Button */}
+                    <div className="text-center mt-3">
+                        <button
+                            onClick={() => setShowRemove(true)}
+                            className="text-xs font-semibold text-gray-400 hover:text-gray-600 underline transition-colors"
+                        >
+                            Want to hide your number/email? Click here
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <AboutModal isOpen={showAbout} onClose={() => setShowAbout(false)} />
+            <RemoveDataModal isOpen={showRemove} onClose={() => setShowRemove(false)} />
         </>
     );
 }
