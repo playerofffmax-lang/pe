@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
     const { verifyTurnstileToken, isAllowedDomain } = await import('@/lib/security');
 
     if (!isAllowedDomain(request)) {
+        console.error("Domain Check Failed:", request.headers.get('referer'), request.headers.get('origin'));
         return NextResponse.json({ error: "Access Denied: Domain not allowed" }, { status: 403 });
     }
 
@@ -20,7 +21,8 @@ export async function POST(request: NextRequest) {
     const isValidToken = await verifyTurnstileToken(token, ip || undefined);
 
     if (!isValidToken) {
-        return NextResponse.json({ error: "Access Denied: Invalid CAPTCHA" }, { status: 403 });
+        console.error("Token Verification Failed for IP:", ip);
+        return NextResponse.json({ error: "Access Denied: Invalid CAPTCHA token" }, { status: 403 });
     }
     // --- SECURITY CHECK END ---
 
