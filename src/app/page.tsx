@@ -12,6 +12,8 @@ import DeepSearchTerminal from '@/components/DeepSearchTerminal';
 import LoadingSteps from '@/components/LoadingSteps';
 import { useState, useRef } from "react";
 
+import RateLimitPanel from "@/components/RateLimitPanel";
+
 export default function Home() {
     // loadingStage: 'idle' | 'simple' | 'deep' | 'zooming'
     const [loadingStage, setLoadingStage] = useState<'idle' | 'simple' | 'deep' | 'zooming'>('idle');
@@ -19,6 +21,7 @@ export default function Home() {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    const [showRateLimit, setShowRateLimit] = useState(false);
 
     // Refs to manage timers
     const deepSearchTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -31,6 +34,7 @@ export default function Home() {
         setResult(null);
         setIsSheetOpen(false);
         setShowError(false);
+        setShowRateLimit(false);
 
         // Clear any existing timers
         if (deepSearchTimerRef.current) clearTimeout(deepSearchTimerRef.current);
@@ -42,6 +46,14 @@ export default function Home() {
 
         try {
             const apiData = await checkDataLeak(query, type, token);
+
+            // Check for Rate Limit Response
+            if (apiData && apiData.rateLimit) {
+                clearTimeout(deepSearchTimerRef.current!); // Stop deep search timer
+                setLoadingStage('idle'); // Stop loading immediately
+                setShowRateLimit(true);
+                return;
+            }
 
             // If API returns, we prepare the data
             if (apiData) {
@@ -183,12 +195,10 @@ export default function Home() {
                 <MapBackground result={result} />
             </div>
 
-
-
             {/* Search Layout */}
             {/* If result sheet is NOT open and NOT loading/zooming, show SearchBox */}
             {/* We only show SearchBox when truly IDLE and Sheet is CLOSED */}
-            {!isSheetOpen && loadingStage === 'idle' && (
+            {!isSheetOpen && loadingStage === 'idle' && !showRateLimit && (
                 <div className="relative z-10 h-full">
                     {/* The SearchBox is now fixed bottom, so we just render it. */}
                     <SearchBox onSearch={handleSearch} isLoading={false} />
@@ -213,6 +223,13 @@ export default function Home() {
                             setLoadingStage('idle');
                         }}
                     />
+                )}
+            </AnimatePresence>
+
+            {/* Rate Limit Panel */}
+            <AnimatePresence>
+                {showRateLimit && (
+                    <RateLimitPanel />
                 )}
             </AnimatePresence>
 
