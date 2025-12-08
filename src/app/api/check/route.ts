@@ -66,18 +66,16 @@ export async function GET(request: NextRequest) {
             // Get IP again cleanly (already got it above)
             const clientIp = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '127.0.0.1';
 
-            // Insert or Update count
-            // We want to increment. If row doesn't exist for (ip, date), insert 1.
-            const rateResult = await pool.query(`
-                INSERT INTO daily_usage (ip, date, count)
-                VALUES ($1, CURRENT_DATE, 1)
-                ON CONFLICT (ip, date)
-                DO UPDATE SET count = daily_usage.count + 1
-                RETURNING count
+            // Check count FIRST (Read-only)
+            const checkResult = await pool.query(`
+                SELECT count FROM daily_usage 
+                WHERE ip = $1 AND date = CURRENT_DATE
             `, [clientIp]);
 
-            const usageCount = rateResult.rows[0].count;
-            if (usageCount > 12) {
+            const currentCount = checkResult.rows.length > 0 ? checkResult.rows[0].count : 0;
+            const LIMIT = 12;
+
+            if (currentCount >= LIMIT) {
                 return NextResponse.json({ rateLimit: true }, { status: 429 });
             }
 
@@ -91,29 +89,59 @@ export async function GET(request: NextRequest) {
                     });
                 }
             }
+
+            // --- PRIVACY & RATE LIMIT CHECK END ---
+
+            const response = await fetch(url.toString(), {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (compatible; LeakDataChecker/1.0)',
+                },
+            });
+
+            if (!response.ok) {
+                return NextResponse.json({ error: `External API error: ${response.status}` }, { status: response.status });
+            }
+
+            const data = await response.json();
+
+            // 4. Increment Count ON SUCCESS (optimistic that data is valid-ish)
+            // We only increment if we got a valid JSON response from the external API.
+            // Even if data.status is false (no data found), we usually count it as a search?
+            // User requested: "when error occurs then user's rate limit should not be counted".
+            // We interpret this as: failed fetch or 500. A valid 200 OK "No Data" response usually counts in quotas.
+            // BUT for user satisfaction, maybe we only count if data.status !== 'failed'?
+            // Let's stick to: If API responded OK, we increment.
+
+            // Actually, let's allow "No Data" to NOT count if the user implies "only successful finds count"?
+            // "When error occurs" usually means technical error. "No data" is a result.
+            // I'll increment on any 200 OK response from the provider.
+
+            await pool.query(`
+                INSERT INTO daily_usage (ip, date, count)
+                VALUES ($1, CURRENT_DATE, 1)
+                ON CONFLICT (ip, date)
+                DO UPDATE SET count = daily_usage.count + 1
+            `, [clientIp]);
+
+            return NextResponse.json(data);
+
         } catch (dbError) {
-            console.warn("DB Check Skipped due to error:", dbError);
-            // Fail open? Or fail closed? 
-            // Privacy: Fail open means hidden numbers might show. Better to log and maybe default to blocking if critical.
-            // Rate Limit: Fail open means they get free searches.
-            // For now, fail open to keep service running.
+            console.warn("Usage Check Skipped due to error:", dbError);
+            // Fallback: Proceed without rate limit if DB fails
+            const response = await fetch(url.toString(), {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (compatible; LeakDataChecker/1.0)',
+                },
+            });
+            if (!response.ok) {
+                return NextResponse.json({ error: `External API error: ${response.status}` }, { status: response.status });
+            }
+            return NextResponse.json(await response.json());
         }
-        // --- PRIVACY & RATE LIMIT CHECK END ---
-
-        const response = await fetch(url.toString(), {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'User-Agent': 'Mozilla/5.0 (compatible; LeakDataChecker/1.0)',
-            },
-        });
-
-        if (!response.ok) {
-            return NextResponse.json({ error: `External API error: ${response.status}` }, { status: response.status });
-        }
-
-        const data = await response.json();
-        return NextResponse.json(data);
     } catch (error) {
         console.error("Proxy Error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
