@@ -71,6 +71,11 @@ export default function RootLayout({
     return (
         <html lang="en">
             <head>
+                {/* Preconnect to Map Tile Servers for Performance */}
+                <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
+                <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
+                <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
+
                 {/* Manual favicon links as requested, though metadata handles most */}
                 <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
                 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

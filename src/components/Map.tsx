@@ -48,6 +48,7 @@ const Map = ({ center = [20.5937, 78.9629], zoom = 5, markerPosition, locationNa
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                detectRetina={true}
                 maxZoom={19}
                 minZoom={3}
             />
