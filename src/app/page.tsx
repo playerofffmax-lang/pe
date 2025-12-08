@@ -5,6 +5,7 @@ import MapBackground from "@/components/MapBackground";
 import SearchBox from "@/components/SearchBox";
 
 import ResultSheet, { ResultData } from "@/components/ResultSheet";
+import ErrorModal from "@/components/ErrorModal";
 import { checkDataLeak } from "@/lib/api";
 
 import DeepSearchTerminal from '@/components/DeepSearchTerminal';
@@ -16,6 +17,8 @@ export default function Home() {
     const [loadingStage, setLoadingStage] = useState<'idle' | 'simple' | 'deep' | 'zooming'>('idle');
     const [result, setResult] = useState<ResultData | null>(null);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [showError, setShowError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     // Refs to manage timers
     const deepSearchTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -27,6 +30,7 @@ export default function Home() {
         setLoadingStage('simple');
         setResult(null);
         setIsSheetOpen(false);
+        setShowError(false);
 
         // Clear any existing timers
         if (deepSearchTimerRef.current) clearTimeout(deepSearchTimerRef.current);
@@ -159,9 +163,14 @@ export default function Home() {
             }, 4000);
 
         } else {
-            // Failure/Error Case: Show immediately
-            setResult(data);
-            setIsSheetOpen(true);
+            // Failure/Error Case: Show Error Modal
+            // We do NOT open the result sheet.
+            setResult(null); // Ensure result is null so background resets? Or keep it?
+            // If we have no result, background might stay or reset. 
+            // If data.status is failed, we probably don't have coords.
+
+            setErrorMessage(data.message || "We couldn't find any data.");
+            setShowError(true);
             setLoadingStage('idle');
         }
     };
@@ -206,6 +215,12 @@ export default function Home() {
                     />
                 )}
             </AnimatePresence>
+
+            <ErrorModal
+                isOpen={showError}
+                onClose={() => setShowError(false)}
+                message={errorMessage}
+            />
 
         </div>
     );
