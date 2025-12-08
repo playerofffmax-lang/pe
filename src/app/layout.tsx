@@ -101,6 +101,68 @@ export default function RootLayout({
                         gtag('config', 'G-071CLQ0DJV');
                     `}
                 </Script>
+
+                {/* SEO Schema Markup */}
+                <Script id="schema-org" strategy="beforeInteractive" type="application/ld+json">
+                    {`
+                        {
+                            "@context": "https://schema.org",
+                            "@graph": [
+                                {
+                                    "@type": "Organization",
+                                    "name": "LeakData.org",
+                                    "url": "https://leakdata.org",
+                                    "logo": "https://leakdata.org/favicon-96x96.png",
+                                    "sameAs": [
+                                        "https://t.me/leakdataorg"
+                                    ]
+                                },
+                                {
+                                    "@type": "WebSite",
+                                    "name": "LeakData.org",
+                                    "url": "https://leakdata.org",
+                                    "potentialAction": {
+                                        "@type": "SearchAction",
+                                        "target": {
+                                            "@type": "EntryPoint",
+                                            "urlTemplate": "https://leakdata.org/?q={search_term_string}"
+                                        },
+                                        "query-input": "required name=search_term_string"
+                                    }
+                                },
+                                {
+                                    "@type": "FAQPage",
+                                    "mainEntity": [
+                                        {
+                                            "@type": "Question",
+                                            "name": "How can I track a mobile number location?",
+                                            "acceptedAnswer": {
+                                                "@type": "Answer",
+                                                "text": "Simply enter the 10-digit mobile number in the search box on LeakData.org. Our system scans public records to provide the current location, circle, and carrier details instantly."
+                                            }
+                                        },
+                                        {
+                                            "@type": "Question",
+                                            "name": "Is LeakData.org free to use?",
+                                            "acceptedAnswer": {
+                                                "@type": "Answer",
+                                                "text": "Yes, LeakData.org is a free tool to track mobile number locations and check for data breaches. We provide basic details at no cost."
+                                            }
+                                        },
+                                        {
+                                            "@type": "Question",
+                                            "name": "How do I remove my personal data from LeakData.org?",
+                                            "acceptedAnswer": {
+                                                "@type": "Answer",
+                                                "text": "We respect your privacy. You can use our 'Hide My Data' feature to instantly remove your mobile number or email from our search results anytime."
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    `}
+                </Script>
             </body>
         </html>
     );
