@@ -40,7 +40,7 @@ export default function SupportButton() {
 
     return (
         <a
-            href="https://t.me/proxyearthorg"
+            href="https://t.me/leakdataorg"
             target="_blank"
             rel="noopener noreferrer"
             className={`fixed bottom-4 left-4 z-[1002] bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-full shadow-xl hover:shadow-2xl flex items-center gap-2 text-sm font-medium transition-transform duration-300 ease-in-out ${isScrollHidden ? '-translate-x-[200%]' : 'translate-x-0'
