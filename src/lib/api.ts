@@ -34,6 +34,12 @@ export async function checkDataLeak(query: string, type: 'mobile' | 'email', tok
             headers: headers,
         });
 
+        // Special handling for Rate Limit (429)
+        if (response.status === 429) {
+            const data = await response.json();
+            return data;
+        }
+
         if (!response.ok) {
             throw new Error(`API error: ${response.status}`);
         }
