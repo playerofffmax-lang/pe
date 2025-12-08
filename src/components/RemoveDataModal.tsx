@@ -117,75 +117,92 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
                     {/* Form Section */}
                     <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
                         <h3 className="text-lg font-bold text-gray-900 mb-4">Request Data Removal</h3>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+
+                        {status === 'success' ? (
+                            <div className="flex flex-col items-center justify-center py-8 text-center animate-fade-in">
+                                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                                    <CheckCircle className="w-8 h-8 text-green-600" />
+                                </div>
+                                <h4 className="text-xl font-bold text-gray-900 mb-2">Request Submitted!</h4>
+                                <p className="text-gray-600 mb-6 max-w-sm">
+                                    Your {type === 'mobile' ? 'mobile number' : 'email'} has been added to our Do Not Display registry. It will be hidden from search results immediately.
+                                </p>
                                 <button
-                                    type="button"
-                                    onClick={() => { setType('mobile'); setStatus('idle'); }}
-                                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${type === 'mobile' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    onClick={() => {
+                                        setStatus('idle');
+                                        setValue("");
+                                        onClose();
+                                    }}
+                                    className="px-6 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-xl transition-colors"
                                 >
-                                    Mobile Number
+                                    Close
                                 </button>
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setType('mobile'); setStatus('idle'); }}
+                                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${type === 'mobile' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        Mobile Number
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setType('email'); setStatus('idle'); }}
+                                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${type === 'email' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        Email Address
+                                    </button>
+                                </div>
+
+                                <div className="relative">
+                                    <input
+                                        type={type === 'mobile' ? 'tel' : 'email'}
+                                        value={value}
+                                        onChange={(e) => setValue(e.target.value)}
+                                        placeholder={type === 'mobile' ? "Enter 10-digit mobile number" : "Enter email address"}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                                        maxLength={type === 'mobile' ? 10 : undefined}
+                                        disabled={status === 'loading'}
+                                    />
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                        {type === 'mobile' ? <Smartphone className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
+                                    </div>
+                                </div>
+
+                                {status === 'error' && (
+                                    <div className="text-red-500 text-sm flex items-center gap-2 bg-red-50 p-3 rounded-lg">
+                                        <AlertCircle className="w-4 h-4" /> {message}
+                                    </div>
+                                )}
+
+                                <div className="flex justify-center mb-4">
+                                    <Turnstile
+                                        siteKey="0x4AAAAAACFVodwOjSj0q1X0"
+                                        options={{ theme: 'light' }}
+                                        onSuccess={(token) => {
+                                            setToken(token);
+                                            if (status === 'error') setStatus('idle');
+                                        }}
+                                        onError={() => {
+                                            setStatus("error");
+                                            setMessage("Verification failed.");
+                                        }}
+                                    />
+                                </div>
+
                                 <button
-                                    type="button"
-                                    onClick={() => { setType('email'); setStatus('idle'); }}
-                                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${type === 'email' ? 'bg-white shadow text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                    type="submit"
+                                    disabled={status === 'loading' || !value}
+                                    className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl transition-colors shadow-lg shadow-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                 >
-                                    Email Address
+                                    {status === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" /> : <EyeOff className="w-5 h-5" />}
+                                    Hide from Search Results
                                 </button>
-                            </div>
-
-                            <div className="relative">
-                                <input
-                                    type={type === 'mobile' ? 'tel' : 'email'}
-                                    value={value}
-                                    onChange={(e) => setValue(e.target.value)}
-                                    placeholder={type === 'mobile' ? "Enter 10-digit mobile number" : "Enter email address"}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
-                                    maxLength={type === 'mobile' ? 10 : undefined}
-                                    disabled={status === 'loading'}
-                                />
-                                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                    {type === 'mobile' ? <Smartphone className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
-                                </div>
-                            </div>
-
-                            {status === 'error' && (
-                                <div className="text-red-500 text-sm flex items-center gap-2 bg-red-50 p-3 rounded-lg">
-                                    <AlertCircle className="w-4 h-4" /> {message}
-                                </div>
-                            )}
-
-                            {status === 'success' && (
-                                <div className="text-green-600 text-sm flex items-center gap-2 bg-green-50 p-3 rounded-lg border border-green-100">
-                                    <CheckCircle className="w-4 h-4" /> {message}
-                                </div>
-                            )}
-
-                            <div className="flex justify-center mb-4">
-                                <Turnstile
-                                    siteKey="0x4AAAAAACFVodwOjSj0q1X0"
-                                    options={{ theme: 'light' }}
-                                    onSuccess={(token) => {
-                                        setToken(token);
-                                        if (status === 'error') setStatus('idle');
-                                    }}
-                                    onError={() => {
-                                        setStatus("error");
-                                        setMessage("Verification failed.");
-                                    }}
-                                />
-                            </div>
-
-                            <button
-                                type="submit"
-                                disabled={status === 'loading' || !value}
-                                className="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl transition-colors shadow-lg shadow-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                            >
-                                {status === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" /> : <EyeOff className="w-5 h-5" />}
-                                Hide from Search Results
-                            </button>
-                        </form>
+                            </form>
+                        )}
                     </div>
 
                     {/* SEO Article Content */}

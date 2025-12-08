@@ -33,29 +33,38 @@ export async function POST(request: NextRequest) {
 
         const pool = getDb();
 
-        // Ensure table exists
+        // 1. Ensure table exists
         await pool.query(`
             CREATE TABLE IF NOT EXISTS hidden_targets (
                 id SERIAL PRIMARY KEY,
-                value VARCHAR(255) UNIQUE NOT NULL,
+                value VARCHAR(255),
                 type VARCHAR(50),
                 created_at TIMESTAMP DEFAULT NOW()
             );
         `);
 
-        // Insert
+        // 2. Remove Duplicates (Cleanup legacy bad data)
+        // This is expensive to run every time, but necessary if we can't migrate.
+        // We'll wrap it in a try-catch or just hope it's fast enough for small datasets.
+        // Better: Try to create index. If it fails, it means duplicates exist. Then clean and retry?
+        // Let's just run cleanup.
+        await pool.query(`
+            DELETE FROM hidden_targets a USING hidden_targets b WHERE a.id > b.id AND a.value = b.value;
+        `);
+
+        // 3. Ensure Unique Index Exists (Required for ON CONFLICT)
+        await pool.query(`
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_hidden_targets_value ON hidden_targets (value);
+        `);
+
+        // 4. Insert or Ignore
+        const trimmedValue = value.trim();
         await pool.query(
             `INSERT INTO hidden_targets (value, type) VALUES ($1, $2) ON CONFLICT (value) DO NOTHING`,
-            [value, type]
+            [trimmedValue, type]
         );
 
-        // Close pool? In serverless usually we rely on it closing or being reused. 
-        // With 'edge', we might need to be careful. 
-        // But @neondatabase/serverless handles WebSocket connections.
-
-        // Wait, for edge runtime, we should usually avoid creating table on every request, but for this specific "low traffic" feature it's robust.
-
-        return NextResponse.json({ success: true, message: "Data received. It will be hidden from search results." });
+        return NextResponse.json({ success: true, message: "Request processed successfully." });
 
     } catch (error) {
         console.error("Hide Data Error:", error);
