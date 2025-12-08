@@ -78,8 +78,6 @@ export default function RemoveDataModal({ isOpen, onClose }: RemoveDataModalProp
         } catch (error) {
             setStatus('error');
             setMessage("Network error. Please try again later.");
-        } finally {
-            if (status !== 'error' && status !== 'success') setStatus('idle');
         }
     };
 
