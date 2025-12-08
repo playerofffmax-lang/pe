@@ -49,6 +49,15 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-8 text-gray-700 leading-relaxed">
 
+                    {/* Hero Image for SEO */}
+                    <div className="w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                        <img
+                            src="/yt-size-img.jpg"
+                            alt="LeakData.org Mobile Number Tracker and Breach Check"
+                            className="w-full h-auto object-cover"
+                        />
+                    </div>
+
                     {/* Mission */}
                     <section>
                         <div className="flex gap-4 items-start p-5 bg-blue-50 rounded-2xl border border-blue-100">
