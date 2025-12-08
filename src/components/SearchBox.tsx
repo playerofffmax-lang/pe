@@ -5,6 +5,7 @@ import { Search, MapPin, Loader2, Smartphone, Mail, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AboutModal from "./AboutModal";
 import RemoveDataModal from "./RemoveDataModal";
+import InstallPWAButton from "./InstallPWAButton";
 import { motion } from "framer-motion";
 
 interface SearchBoxProps {
@@ -147,6 +148,9 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                             </>
                         )}
                     </button>
+
+                    {/* Install App Button (PWA) */}
+                    <InstallPWAButton />
 
                     {/* Telegram Bot Link */}
                     <div className="mt-4 text-center">
