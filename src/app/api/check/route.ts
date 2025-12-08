@@ -7,7 +7,13 @@ export async function GET(request: NextRequest) {
     const mobile = searchParams.get('mobile');
     const email = searchParams.get('email');
 
-    const baseUrl = "https://vikash-os-api-06-dec.onrender.com/api";
+    const baseUrl = process.env.API_BASE_URL;
+
+    if (!baseUrl) {
+        console.error("API_BASE_URL is not defined");
+        return NextResponse.json({ error: "Configuration Error" }, { status: 500 });
+    }
+
     const url = new URL(baseUrl);
 
     if (mobile) {
