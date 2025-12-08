@@ -21,12 +21,17 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
         };
     }, [isOpen]);
 
-    if (!isOpen) return null;
+    // if (!isOpen) return null; // Removed early return for SEO - render hidden instead
 
     return (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div
+            className={`fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-200 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                }`}
+            aria-hidden={!isOpen}
+        >
             <div
-                className="bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
+                className={`bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl transition-all duration-200 transform ${isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+                    }`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
