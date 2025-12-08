@@ -116,6 +116,19 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                         </button>
                     </div>
 
+                    {/* Turnstile Widget */}
+                    <div className="flex justify-center my-2">
+                        <Turnstile
+                            siteKey="0x4AAAAAACFVodwOjSj0q1X0"
+                            options={{ theme: 'light' }}
+                            onSuccess={(token) => {
+                                setToken(token);
+                                setError("");
+                            }}
+                            onError={() => setError("Verification failed. Please try again.")}
+                        />
+                    </div>
+
                     {/* Action Button */}
                     <button
                         onClick={validateAndSearch}
@@ -155,18 +168,6 @@ export default function SearchBox({ onSearch, isLoading = false }: SearchBoxProp
                                 ? "This service only supports Indian mobile numbers (starting with 6, 7, 8, or 9)."
                                 : "Enter a valid email address to search for associated leaks."}
                         </p>
-                    </div>
-
-                    {/* Turnstile Widget */}
-                    <div className="flex justify-center mt-4">
-                        <Turnstile
-                            siteKey="0x4AAAAAACFVodwOjSj0q1X0"
-                            onSuccess={(token) => {
-                                setToken(token);
-                                setError("");
-                            }}
-                            onError={() => setError("Verification failed. Please try again.")}
-                        />
                     </div>
 
                     {/* Remove Data Button */}
